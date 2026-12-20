@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f111a">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <title>D20 Magique</title>
+  <style>
+    :root {
+      --bg: #0f111a;
+      --card: #181c2b;
+      --card-2: #22273c;
+      --border: #2e3450;
+      --text: #f3f5fc;
+      --muted: #98a2c3;
+      --accent: #7c5cff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 32px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 17, 26, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: auto;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #64748b;
+      display: inline-block;
+    }
+    .dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--info);
+      letter-spacing: 0.4px;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: #9378ff; }
+    .btn-ok { background: #15803d; border-color: #22c55e; }
+    .btn-danger { background: #991b1b; border-color: #ef4444; }
+    .btn-sm { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+    .bat-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .bat-bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: #0b0d14;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bat-bar {
+      height: 100%;
+      width: 0%;
+      background: #64748b;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 10px 12px 0;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 13px;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: #9d86ff;
+      color: #fff;
+    }
+    main { padding: 12px; max-width: 560px; margin: 0 auto; }
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .roll-hero {
+      text-align: center;
+      padding: 18px 10px;
+      border-radius: 12px;
+      background: #0d1018;
+      border: 2px solid var(--border);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .roll-num { font-size: 52px; font-weight: 900; line-height: 1; }
+    .roll-sub { margin-top: 6px; font-size: 13px; color: var(--muted); }
+    .history {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .hist-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .face-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+    .face-btn {
+      padding: 11px 0;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 10px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+    .face-btn.calibrated {
+      background: #14532d;
+      border-color: #22c55e;
+      color: #dcfce7;
+    }
+    .face-btn.selected {
+      outline: 2px solid #fff;
+      outline-offset: 1px;
+    }
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .swatch {
+      height: 36px;
+      border-radius: 9px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      padding: 0;
+    }
+    .fx-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .fx-btn { padding: 11px 6px; font-size: 12px; }
+    .fx-btn.active {
+      background: var(--accent);
+      border-color: #fff;
+    }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="color"] {
+      width: 64px;
+      height: 44px;
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .prog-wrap {
+      height: 12px;
+      background: #0b0d14;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .prog-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7c5cff, #22c55e);
+      transition: width 0.25s ease;
+    }
+    .cal-status {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0d1018;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      margin-bottom: 10px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    .cal-status.ok { border-color: var(--ok); color: #86efac; }
+    .cal-status.err { border-color: var(--danger); color: #fca5a5; }
+    .cal-status.warn { border-color: var(--warn); color: #fde68a; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row-actions > button { flex: 1; }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e2438;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+    .notice {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <div class="brand">
+        <span class="dot" id="connDot"></span>
+        <span>D20 Magique</span>
+        <span class="badge" id="modeBadge">—</span>
+      </div>
+      <button class="btn-primary btn-sm" id="btnConnect">Connecter</button>
+      <button class="btn-danger btn-sm" id="btnSleep" disabled>Veille</button>
+    </div>
+    <div class="bat-row">
+      <span>Batterie</span>
+      <div class="bat-bar-wrap"><div class="bat-bar" id="batBar"></div></div>
+      <span id="batText">-- % · -- V</span>
+      <button class="btn-sm" id="btnBat" disabled title="Rafraîchir la batterie">↻</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="d20">🎲 Jeu D20</button>
+    <button class="tab-btn" data-tab="remote">💡 Pilotage LED</button>
+    <button class="tab-btn" data-tab="cal">🎯 Calibration</button>
+  </nav>
+
+  <main>
+    <!-- ONGLET 1 : JEU D20 -->
+    <section class="panel active" id="panel-d20">
+      <div class="card">
+        <button class="btn-primary" id="btnModeD20" style="width:100%" disabled>Passer en mode Jeu D20</button>
+      </div>
+
+      <div class="card">
+        <h2>Dernier lancer en direct</h2>
+        <div class="roll-hero" id="rollHero">
+          <div class="roll-num" id="rollNum">—</div>
+          <div class="roll-sub" id="rollSub">En attente d'un lancer…</div>
+        </div>
+        <div class="history" id="rollHistory"></div>
+      </div>
+
+      <div class="card">
+        <h2>Durée d'éclairage après un lancer</h2>
+        <div class="slider-row">
+          <input type="range" id="durSlider" min="3" max="10" step="1" value="5" disabled>
+          <strong id="durVal" style="min-width:34px;text-align:right">5 s</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tester une face (SIM)</h2>
+        <div class="face-grid" id="simGrid"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : PILOTAGE LED -->
+    <section class="panel" id="panel-remote">
+      <div class="card">
+        <h2>Couleur libre</h2>
+        <div class="color-row">
+          <input type="color" id="colorPicker" value="#00aaff" disabled>
+          <span id="colorHex" style="font-family:monospace;color:var(--muted)">#00AAFF</span>
+          <button class="btn-primary btn-sm" id="btnApplyColor" style="margin-left:auto" disabled>Appliquer</button>
+        </div>
+        <div class="swatches" id="swatchRow"></div>
+      </div>
+
+      <div class="card">
+        <h2>Luminosité globale</h2>
+        <div class="slider-row">
+          <input type="range" id="brightSlider" min="10" max="100" step="5" value="100" disabled>
+          <strong id="brightVal" style="min-width:44px;text-align:right">100 %</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Animations pré-intégrées</h2>
+        <div class="fx-grid" id="fxGrid"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : CALIBRATION -->
+    <section class="panel" id="panel-cal">
+      <div class="card">
+        <h2>Progression : <span id="calCount">0</span> / 20 faces calibrées</h2>
+        <div class="prog-wrap"><div class="prog-bar" id="calProg"></div></div>
+        <div class="row-actions">
+          <button class="btn-primary" id="btnStartCal" disabled>Démarrer 1 → 20</button>
+          <button id="btnTestCal" disabled>Tester la face actuelle</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Assistant guidé</h2>
+        <div class="cal-status" id="calStatus">Connecte le dé puis démarre la calibration.</div>
+        <button class="btn-ok" id="btnCapture" style="width:100%;padding:14px;font-size:16px" disabled>
+          Capturer la face <span id="calTargetLbl">1</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <h2>Recalibrer une face précise</h2>
+        <div class="face-grid" id="calGrid"></div>
+      </div>
+
+      <div class="card">
+        <button class="btn-danger" id="btnClearCal" style="width:100%" disabled>Effacer toute la calibration</button>
+      </div>
+    </section>
+
+    <p class="notice" id="supportNotice"></p>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+    const NUS_TX      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // Ecrire vers le dé
+    const NUS_RX      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // Notifications depuis le dé
+
+    const FACE_COLORS = [
+      [255,0,0],[255,30,0],[255,65,0],[255,100,0],[255,140,0],
+      [255,185,0],[255,230,0],[200,255,0],[120,255,0],[0,255,0],
+      [0,255,70],[0,255,145],[0,240,230],[0,170,255],[0,100,255],
+      [0,20,255],[65,0,255],[135,0,255],[210,0,255],[255,255,255]
+    ];
+
+    const EFFECTS = [
+      { id: 'SOLID',        label: 'Fixe' },
+      { id: 'BREATHE',      label: 'Respiration' },
+      { id: 'RAINBOW_SLOW', label: 'Arc-en-ciel doux' },
+      { id: 'RAINBOW_FAST', label: 'Arc-en-ciel turbo' },
+      { id: 'GYRO',         label: 'Gyrophare' },
+      { id: 'DISCO',        label: 'Disco' },
+      { id: 'STORM',        label: 'Orage' },
+      { id: 'SURGE',        label: 'Surcharge' },
+      { id: 'OFF',          label: 'Éteint' }
+    ];
+
+    const SWATCHES = ['#ff0000','#ff7800','#ffe600','#00ff00','#0050ff','#c800ff'];
+
+    let device = null, server = null, txChar = null, rxChar = null;
+    let rxBuffer = '';
+    let calMask = 0;
+    let calTarget = 1;
+    let wizardMode = false;
+    let activeFx = 'SOLID';
+    let rollHistory = [];
+    let lastRgbSent = 0;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function faceCss(n) {
+      if (n === 20) return 'linear-gradient(135deg,#ff006e,#ffbe0b,#00f5d4,#3a86ff,#8338ec)';
+      const [r, g, b] = FACE_COLORS[n - 1];
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function setControlsEnabled(on) {
+      document.querySelectorAll('button, input').forEach((el) => {
+        if (el.id === 'btnConnect' || el.classList.contains('tab-btn')) return;
+        el.disabled = !on;
+      });
+      $('connDot').classList.toggle('on', on);
+      $('btnConnect').textContent = on ? 'Déconnecter' : 'Connecter';
+      if (!on) $('modeBadge').textContent = '—';
+    }
+
+    // --- Construction des grilles UI ---
+    function initUI() {
+      // Onglets
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          $('panel-' + btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Grille SIM 1..20
+      const simGrid = $('simGrid');
+      for (let i = 1; i <= 20; i++) {
+        const b = document.createElement('button');
+        b.className = 'face-btn';
+        b.textContent = i;
+        b.disabled = true;
+        b.style.background = faceCss(i);
+        b.addEventListener('click', () => {
+          sendCmd(`SIM:${i}`);
+          showToast(`Test face ${i}`);
+        });
+        simGrid.appendChild(b);
+      }
+
+      // Pastilles rapides
+      const swRow = $('swatchRow');
+      SWATCHES.forEach((hex) => {
+        const b = document.createElement('button');
+        b.className = 'swatch';
+        b.disabled = true;
+        b.style.background = hex;
+        b.addEventListener('click', () => {
+          $('colorPicker').value = hex;
+          $('colorHex').textContent = hex.toUpperCase();
+          sendRgbFromHex(hex, true);
+        });
+        swRow.appendChild(b);
+      });
+
+      // Grille des 9 effets
+      const fxGrid = $('fxGrid');
+      EFFECTS.forEach((fx) => {
+        const b = document.createElement('button');
+        b.className = 'fx-btn';
+        b.dataset.fx = fx.id;
+        b.disabled = true;
+        b.textContent = fx.label;
+        b.addEventListener('click', () => {
+          setActiveFx(fx.id);
+          sendCmd(`FX:${fx.id}`);
+        });
+        fxGrid.appendChild(b);
+      });
+
+      // Grille Calibration 1..20
+      const calGrid = $('calGrid');
+      for (let i = 1; i <= 20; i++) {
+        const b = document.createElement('button');
+        b.className = 'face-btn';
+        b.id = `calBtn-${i}`;
+        b.textContent = i;
+        b.disabled = true;
+        b.addEventListener('click', () => {
+          wizardMode = false;
+          selectCalTarget(i);
+          sendCmd('MODE:CAL');
+        });
+        calGrid.appendChild(b);
+      }
+      selectCalTarget(1);
+
+      if (!navigator.bluetooth) {
+        $('supportNotice').textContent = 'Web Bluetooth non disponible ici : ouvre cette page dans Chrome sur Android (ou Edge/Chrome sur PC).';
+      }
+    }
+
+    function setActiveFx(id) {
+      activeFx = id;
+      document.querySelectorAll('.fx-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.fx === id);
+      });
+    }
+
+    function selectCalTarget(n) {
+      calTarget = n;
+      $('calTargetLbl').textContent = n;
+      for (let i = 1; i <= 20; i++) {
+        const el = $(`calBtn-${i}`);
+        if (el) el.classList.toggle('selected', i === n);
+      }
+      if (device && device.gatt.connected) {
+        setCalStatus(`Pose la face ${n} vers le haut, immobile, puis appuie sur Capturer.`, '');
+      }
+    }
+
+    function updateCalGrid() {
+      let count = 0;
+      for (let i = 1; i <= 20; i++) {
+        const ok = (calMask & (1 << (i - 1))) !== 0;
+        if (ok) count++;
+        const el = $(`calBtn-${i}`);
+        if (el) el.classList.toggle('calibrated', ok);
+      }
+      $('calCount').textContent = count;
+      $('calProg').style.width = `${(count / 20) * 100}%`;
+    }
+
+    function setCalStatus(text, kind) {
+      const el = $('calStatus');
+      el.textContent = text;
+      el.className = 'cal-status' + (kind ? ' ' + kind : '');
+    }
+
+    function updateBattery(v, pct, lvl) {
+      $('batText').textContent = `${pct} % · ${v.toFixed(2)} V`;
+      const bar = $('batBar');
+      bar.style.width = `${Math.max(4, Math.min(100, pct))}%`;
+      const colors = { 5: '#aa00e6', 4: '#2563eb', 3: '#22c55e', 2: '#f59e0b', 1: '#ef4444' };
+      bar.style.background = colors[lvl] || '#64748b';
+    }
+
+    function levelFromV(v) {
+      if (v >= 4.05) return 5;
+      if (v >= 3.90) return 4;
+      if (v >= 3.78) return 3;
+      if (v >= 3.65) return 2;
+      return 1;
+    }
+
+    function addRoll(face, angle, cocked = false) {
+      const hero = $('rollHero');
+      if (cocked) {
+        $('rollNum').textContent = '⚠';
+        $('rollSub').textContent = `Dé cassé / sur arête (écart ${angle.toFixed(1)}°)`;
+        hero.style.borderColor = '#f59e0b';
+        hero.style.boxShadow = 'none';
+      } else {
+        $('rollNum').textContent = face;
+        $('rollSub').textContent = `Face ${face} · écart ${angle.toFixed(1)}°`;
+        const col = face === 20 ? '#00f5d4' : faceCss(face);
+        hero.style.borderColor = col;
+        hero.style.boxShadow = `0 0 18px ${col}55`;
+        rollHistory.unshift(face);
+        if (rollHistory.length > 10) rollHistory.pop();
+        $('rollHistory').innerHTML = rollHistory.map((f) => `<span class="hist-pill">${f}</span>`).join('');
+      }
+    }
+
+    // --- Bluetooth LE ---
+    async function connectBLE() {
+      if (device && device.gatt.connected) {
+        device.gatt.disconnect();
+        return;
+      }
+      try {
+        device = await navigator.bluetooth.requestDevice({
+          filters: [{ namePrefix: 'D20' }],
+          optionalServices: [NUS_SERVICE]
+        });
+        device.addEventListener('gattserverdisconnected', onDisconnect);
+        server = await device.gatt.connect();
+        const service = await server.getPrimaryService(NUS_SERVICE);
+        txChar = await service.getCharacteristic(NUS_TX);
+        rxChar = await service.getCharacteristic(NUS_RX);
+        await rxChar.startNotifications();
+        rxChar.addEventListener('characteristicvaluechanged', onRxData);
+
+        setControlsEnabled(true);
+        showToast('Connecté à D20-Magique');
+        setTimeout(() => sendCmd('STATUS'), 200);
+      } catch (e) {
+        showToast('Connexion annulée ou échouée');
+      }
+    }
+
+    function onDisconnect() {
+      setControlsEnabled(false);
+      txChar = null;
+      rxChar = null;
+      showToast('Déconnecté');
+    }
+
+    async function sendCmd(cmd) {
+      if (!txChar) return;
+      try {
+        const data = new TextEncoder().encode(cmd + '\n');
+        await txChar.writeValueWithoutResponse(data);
+      } catch (e) {
+        try {
+          const data = new TextEncoder().encode(cmd + '\n');
+          await txChar.writeValue(data);
+        } catch (err) {
+          showToast('Erreur d’envoi Bluetooth');
+        }
+      }
+    }
+
+    function onRxData(event) {
+      const chunk = new TextDecoder().decode(event.target.value);
+      rxBuffer += chunk;
+      let idx;
+      while ((idx = rxBuffer.indexOf('\n')) >= 0) {
+        const line = rxBuffer.slice(0, idx).trim();
+        rxBuffer = rxBuffer.slice(idx + 1);
+        if (line) handleLine(line);
+      }
+    }
+
+    function handleLine(line) {
+      if (line.startsWith('STATUS:')) {
+        const p = line.slice(7).split(',');
+        if (p.length >= 7) {
+          $('modeBadge').textContent = p[0];
+          const v = parseFloat(p[1]);
+          const pct = parseInt(p[2], 10);
+          updateBattery(v, pct, levelFromV(v));
+          calMask = parseInt(p[3], 16) || 0;
+          updateCalGrid();
+          $('durSlider').value = p[4];
+          $('durVal').textContent = `${p[4]} s`;
+          $('brightSlider').value = p[5];
+          $('brightVal').textContent = `${p[5]} %`;
+          setActiveFx(p[6]);
+        }
+      } else if (line.startsWith('BAT:')) {
+        const [v, pct, lvl] = line.slice(4).split(',');
+        updateBattery(parseFloat(v), parseInt(pct, 10), parseInt(lvl, 10));
+      } else if (line.startsWith('ROLL:')) {
+        const [f, ang] = line.slice(5).split(',');
+        addRoll(parseInt(f, 10), parseFloat(ang), false);
+      } else if (line.startsWith('COCKED:')) {
+        addRoll(0, parseFloat(line.slice(7)), true);
+      } else if (line.startsWith('CAL:OK:')) {
+        const f = parseInt(line.slice(7), 10);
+        calMask |= (1 << (f - 1));
+        updateCalGrid();
+        setCalStatus(`Face ${f} enregistrée avec succès !`, 'ok');
+        if (wizardMode && f < 20) {
+          selectCalTarget(f + 1);
+        } else if (wizardMode && f === 20) {
+          wizardMode = false;
+          setCalStatus('Calibration complète terminée (20/20) !', 'ok');
+        }
+      } else if (line.startsWith('CAL:WARN:')) {
+        const [f, other, ang] = line.slice(9).split(',');
+        const fn = parseInt(f, 10);
+        calMask |= (1 << (fn - 1));
+        updateCalGrid();
+        setCalStatus(`Face ${fn} enregistrée, mais proche de la face ${other} (${ang}°). Vérifie le placement !`, 'warn');
+        if (wizardMode && fn < 20) calTarget = fn + 1, $('calTargetLbl').textContent = calTarget;
+      } else if (line === 'CAL:ERR:MOVING') {
+        setCalStatus('Le dé a bougé ! Pose-le immobile et réessaie.', 'err');
+      } else if (line.startsWith('CAL:TEST:')) {
+        const [f, ang] = line.slice(9).split(',');
+        const fn = parseInt(f, 10);
+        if (fn === 0) setCalStatus(`Hors cône ou non calibré (écart ${ang}°).`, 'warn');
+        else setCalStatus(`Face détectée : ${fn} (écart ${ang}° — OK)`, 'ok');
+      } else if (line === 'OK:CAL:CLEAR') {
+        calMask = 0;
+        updateCalGrid();
+        setCalStatus('Calibration effacée.', 'warn');
+      } else if (line.startsWith('OK:MODE:')) {
+        $('modeBadge').textContent = line.slice(8);
+      } else if (line.startsWith('OK:FX:')) {
+        $('modeBadge').textContent = 'REMOTE';
+        setActiveFx(line.slice(6));
+      } else if (line === 'OK:RGB') {
+        $('modeBadge').textContent = 'REMOTE';
+        setActiveFx('SOLID');
+      }
+    }
+
+    function sendRgbFromHex(hex, force = false) {
+      const now = Date.now();
+      if (!force && now - lastRgbSent < 100) return;
+      lastRgbSent = now;
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      setActiveFx('SOLID');
+      sendCmd(`RGB:${r},${g},${b}`);
+    }
+
+    // --- Evénements ---
+    $('btnConnect').addEventListener('click', connectBLE);
+    $('btnBat').addEventListener('click', () => sendCmd('BAT'));
+    $('btnSleep').addEventListener('click', () => {
+      if (confirm('Mettre le dé en veille profonde maintenant ?')) {
+        sendCmd('SLEEP');
+      }
+    });
+    $('btnModeD20').addEventListener('click', () => sendCmd('MODE:D20'));
+    $('durSlider').addEventListener('input', (e) => {
+      $('durVal').textContent = `${e.target.value} s`;
+    });
+    $('durSlider').addEventListener('change', (e) => sendCmd(`DUR:${e.target.value}`));
+
+    $('colorPicker').addEventListener('input', (e) => {
+      $('colorHex').textContent = e.target.value.toUpperCase();
+      sendRgbFromHex(e.target.value, false);
+    });
+    $('btnApplyColor').addEventListener('click', () => sendRgbFromHex($('colorPicker').value, true));
+
+    $('brightSlider').addEventListener('input', (e) => {
+      $('brightVal').textContent = `${e.target.value} %`;
+    });
+    $('brightSlider').addEventListener('change', (e) => sendCmd(`BRIGHT:${e.target.value}`));
+
+    $('btnStartCal').addEventListener('click', () => {
+      wizardMode = true;
+      selectCalTarget(1);
+      sendCmd('MODE:CAL');
+    });
+    $('btnCapture').addEventListener('click', () => sendCmd(`CAL:SET:${calTarget}`));
+    $('btnTestCal').addEventListener('click', () => sendCmd('CAL:TEST'));
+    $('btnClearCal').addEventListener('click', () => {
+      if (confirm('Effacer définitivement les 20 faces calibrées ?')) {
+        sendCmd('CAL:CLEAR');
+      }
+    });
+
+    initUI();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

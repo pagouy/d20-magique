@@ -1,0 +1,19 @@
+{
+  "name": "D20 Magique",
+  "short_name": "D20",
+  "description": "Interface Bluetooth hors-ligne pour le dé lumineux D20 Magique.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f111a",
+  "theme_color": "#0f111a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
