@@ -470,11 +470,11 @@
       <div class="card">
         <h2>⚡ Recalibration rapide (2 faces)</h2>
         <p class="quick-hint">
-          Si la carte a bougé dans la coque après ouverture, capture juste la <strong>face 20</strong> puis la <strong>face 2</strong> : les 20 faces pivotent automatiquement !
+          Si la carte a bougé dans la coque après ouverture, capture juste la <strong>face 20</strong> puis la <strong>face 15</strong> (quasi perpendiculaires → précision max) : les 20 faces pivotent automatiquement !
         </p>
         <div class="row-actions">
           <button class="btn-primary" id="btnQuick1" disabled>1. Capturer face 20</button>
-          <button class="btn-ok" id="btnQuick2" disabled>2. Capturer face 2 &amp; pivoter</button>
+          <button class="btn-ok" id="btnQuick2" disabled>2. Capturer face 15 &amp; pivoter</button>
         </div>
       </div>
 
@@ -809,7 +809,7 @@
       } else if (line.startsWith('CAL:Q1:OK:')) {
         quickStep1Done = true;
         $('btnQuick2').disabled = false;
-        setCalStatus('Face 20 capturée ! Pose maintenant la face 2 vers le haut et appuie sur « 2. Capturer face 2 ».', 'ok');
+        setCalStatus('Face 20 capturée ! Pose maintenant la face 15 vers le haut et appuie sur « 2. Capturer face 15 ».', 'ok');
       } else if (line.startsWith('CAL:Q2:OK:')) {
         quickStep1Done = false;
         $('btnQuick2').disabled = true;
@@ -817,10 +817,10 @@
         setCalStatus(`Recalibration rapide réussie ! Les 20 faces ont pivoté de ${rot}° !`, 'ok');
         showToast(`20 faces recalibrées (${rot}°) !`);
       } else if (line === 'CAL:ERR:NOCAL') {
-        setCalStatus('Il faut d’abord une calibration initiale (au moins les faces 20 et 2).', 'err');
+        setCalStatus('Il faut d’abord une calibration initiale (au moins les faces 20 et 15).', 'err');
       } else if (line.startsWith('CAL:ERR:ANGLE:')) {
         const [got, exp] = line.slice(14).split(',');
-        setCalStatus(`Angle incohérent (${got}° mesuré vs ${exp}° attendu). Vérifie que tu as bien posé la face 2 !`, 'err');
+        setCalStatus(`Angle incohérent (${got}° mesuré vs ${exp}° attendu). Vérifie que tu as bien posé la face 15 !`, 'err');
       } else if (line.startsWith('CAL:WARN:')) {
         const [f, other, ang] = line.slice(9).split(',');
         const fn = parseInt(f, 10);
@@ -903,7 +903,7 @@
       sendCmd('MODE:CAL');
       setTimeout(() => sendCmd('CAL:QUICK1:20'), 150);
     });
-    $('btnQuick2').addEventListener('click', () => sendCmd('CAL:QUICK2:2'));
+    $('btnQuick2').addEventListener('click', () => sendCmd('CAL:QUICK2:15'));
     $('btnCapture').addEventListener('click', () => sendCmd(`CAL:SET:${calTarget}`));
     $('btnTestCal').addEventListener('click', () => sendCmd('CAL:TEST'));
     $('btnClearCal').addEventListener('click', () => {

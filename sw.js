@@ -1,4 +1,4 @@
-const CACHE_NAME = 'd20-magique-v2';
+const CACHE_NAME = 'd20-magique-v3';
 const ASSETS = [
   './',
   './index.html',
