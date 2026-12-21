@@ -85,6 +85,7 @@
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--accent); border-color: #9378ff; }
     .btn-ok { background: #15803d; border-color: #22c55e; }
+    .btn-transport { background: #86198f; border-color: #e879f9; }
     .btn-danger { background: #991b1b; border-color: #ef4444; }
     .btn-sm { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
     .bat-row {
@@ -259,6 +260,36 @@
     .cal-status.warn { border-color: var(--warn); color: #fde68a; }
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .row-actions > button { flex: 1; }
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0d1018;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .legend-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .legend-text strong { display: block; font-size: 13px; }
+    .legend-text span { color: var(--muted); font-size: 12px; }
+    .quick-hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 10px;
+      line-height: 1.4;
+    }
     .toast {
       position: fixed;
       bottom: 16px;
@@ -293,7 +324,7 @@
         <span class="badge" id="modeBadge">—</span>
       </div>
       <button class="btn-primary btn-sm" id="btnConnect">Connecter</button>
-      <button class="btn-danger btn-sm" id="btnSleep" disabled>Veille</button>
+      <button class="btn-transport btn-sm" id="btnTransport" disabled title="Verrouiller pour le transport">Transport</button>
     </div>
     <div class="bat-row">
       <span>Batterie</span>
@@ -313,7 +344,12 @@
     <!-- ONGLET 1 : JEU D20 -->
     <section class="panel active" id="panel-d20">
       <div class="card">
-        <button class="btn-primary" id="btnModeD20" style="width:100%" disabled>Passer en mode Jeu D20</button>
+        <button class="btn-ok" id="btnModeD20" style="width:100%;padding:12px;font-size:15px" disabled>
+          🎲 Passer en Mode Jeu D20
+        </button>
+        <p class="quick-hint" style="margin:8px 0 0;text-align:center">
+          Une fois en Mode Jeu, le dé y reste même déconnecté. Secoue <strong>5 fois fort</strong> pour reconnecter le Bluetooth.
+        </p>
       </div>
 
       <div class="card">
@@ -336,6 +372,61 @@
       <div class="card">
         <h2>Tester une face (SIM)</h2>
         <div class="face-grid" id="simGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Légende des couleurs de mode & gestes</h2>
+        <div class="legend-list">
+          <div class="legend-item">
+            <span class="legend-dot" style="background:linear-gradient(135deg,#0044ff 50%,#ff0000 50%)"></span>
+            <div class="legend-text">
+              <strong>Bleu / Rouge rapide (1,5 s) — Écoute Bluetooth (60 s)</strong>
+              <span>Au démarrage (ON) ou en secouant <strong>5 fois fort</strong>.</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#00ff6e"></span>
+            <div class="legend-text">
+              <strong>2 flashs Vert émeraude (1,5 s) — Mode Jeu D20</strong>
+              <span>Le dé est prêt à être lancé (connecté ou autonome).</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#00f0ff"></span>
+            <div class="legend-text">
+              <strong>Cyan fixe (1,5 s) — Mode Pilotage LED</strong>
+              <span>Contrôle direct des couleurs et animations depuis le téléphone.</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#2563eb"></span>
+            <div class="legend-text">
+              <strong>Bleu doux continu — Mode Calibration</strong>
+              <span>Flash vert = face enregistrée · 2 flashs rouges = dé a bougé.</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#ff00c8"></span>
+            <div class="legend-text">
+              <strong>3 flashs Magenta lents (2 s) — Mode Transport</strong>
+              <span>Verrouillé dans le sac (0 LED). Réveil <strong>uniquement par 5 secousses</strong> → Bluetooth.</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#ffffff"></span>
+            <div class="legend-text">
+              <strong>2 flashs Blancs doux — Dé « cassé »</strong>
+              <span>Arrêté sur une arête (hors cône 18°), à relancer.</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:linear-gradient(90deg,#aa00e6,#0050ff,#00ff00,#ff8800,#ff0000)"></span>
+            <div class="legend-text">
+              <strong>Allumage interrupteur (ON) — Niveau batterie</strong>
+              <span>Violet ≥80% · Bleu 60–80% · Vert 40–60% · Orange 20–40% · 3× Rouge &lt;20%.</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -371,8 +462,19 @@
         <h2>Progression : <span id="calCount">0</span> / 20 faces calibrées</h2>
         <div class="prog-wrap"><div class="prog-bar" id="calProg"></div></div>
         <div class="row-actions">
-          <button class="btn-primary" id="btnStartCal" disabled>Démarrer 1 → 20</button>
+          <button class="btn-primary" id="btnStartCal" disabled>Calibration complète 1 → 20</button>
           <button id="btnTestCal" disabled>Tester la face actuelle</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⚡ Recalibration rapide (2 faces)</h2>
+        <p class="quick-hint">
+          Si la carte a bougé dans la coque après ouverture, capture juste la <strong>face 20</strong> puis la <strong>face 2</strong> : les 20 faces pivotent automatiquement !
+        </p>
+        <div class="row-actions">
+          <button class="btn-primary" id="btnQuick1" disabled>1. Capturer face 20</button>
+          <button class="btn-ok" id="btnQuick2" disabled>2. Capturer face 2 &amp; pivoter</button>
         </div>
       </div>
 
@@ -401,8 +503,8 @@
 
   <script>
     const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
-    const NUS_TX      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // Ecrire vers le dé
-    const NUS_RX      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // Notifications depuis le dé
+    const NUS_TX      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+    const NUS_RX      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 
     const FACE_COLORS = [
       [255,0,0],[255,30,0],[255,65,0],[255,100,0],[255,140,0],
@@ -430,6 +532,7 @@
     let calMask = 0;
     let calTarget = 1;
     let wizardMode = false;
+    let quickStep1Done = false;
     let activeFx = 'SOLID';
     let rollHistory = [];
     let lastRgbSent = 0;
@@ -441,7 +544,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2400);
     }
 
     function faceCss(n) {
@@ -455,14 +558,16 @@
         if (el.id === 'btnConnect' || el.classList.contains('tab-btn')) return;
         el.disabled = !on;
       });
+      if (on && !quickStep1Done) $('btnQuick2').disabled = true;
       $('connDot').classList.toggle('on', on);
       $('btnConnect').textContent = on ? 'Déconnecter' : 'Connecter';
-      if (!on) $('modeBadge').textContent = '—';
+      if (!on) {
+        $('modeBadge').textContent = '—';
+        quickStep1Done = false;
+      }
     }
 
-    // --- Construction des grilles UI ---
     function initUI() {
-      // Onglets
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -472,7 +577,6 @@
         });
       });
 
-      // Grille SIM 1..20
       const simGrid = $('simGrid');
       for (let i = 1; i <= 20; i++) {
         const b = document.createElement('button');
@@ -487,7 +591,6 @@
         simGrid.appendChild(b);
       }
 
-      // Pastilles rapides
       const swRow = $('swatchRow');
       SWATCHES.forEach((hex) => {
         const b = document.createElement('button');
@@ -502,7 +605,6 @@
         swRow.appendChild(b);
       });
 
-      // Grille des 9 effets
       const fxGrid = $('fxGrid');
       EFFECTS.forEach((fx) => {
         const b = document.createElement('button');
@@ -517,7 +619,6 @@
         fxGrid.appendChild(b);
       });
 
-      // Grille Calibration 1..20
       const calGrid = $('calGrid');
       for (let i = 1; i <= 20; i++) {
         const b = document.createElement('button');
@@ -611,7 +712,6 @@
       }
     }
 
-    // --- Bluetooth LE ---
     async function connectBLE() {
       if (device && device.gatt.connected) {
         device.gatt.disconnect();
@@ -706,13 +806,31 @@
           wizardMode = false;
           setCalStatus('Calibration complète terminée (20/20) !', 'ok');
         }
+      } else if (line.startsWith('CAL:Q1:OK:')) {
+        quickStep1Done = true;
+        $('btnQuick2').disabled = false;
+        setCalStatus('Face 20 capturée ! Pose maintenant la face 2 vers le haut et appuie sur « 2. Capturer face 2 ».', 'ok');
+      } else if (line.startsWith('CAL:Q2:OK:')) {
+        quickStep1Done = false;
+        $('btnQuick2').disabled = true;
+        const rot = line.slice(10);
+        setCalStatus(`Recalibration rapide réussie ! Les 20 faces ont pivoté de ${rot}° !`, 'ok');
+        showToast(`20 faces recalibrées (${rot}°) !`);
+      } else if (line === 'CAL:ERR:NOCAL') {
+        setCalStatus('Il faut d’abord une calibration initiale (au moins les faces 20 et 2).', 'err');
+      } else if (line.startsWith('CAL:ERR:ANGLE:')) {
+        const [got, exp] = line.slice(14).split(',');
+        setCalStatus(`Angle incohérent (${got}° mesuré vs ${exp}° attendu). Vérifie que tu as bien posé la face 2 !`, 'err');
       } else if (line.startsWith('CAL:WARN:')) {
         const [f, other, ang] = line.slice(9).split(',');
         const fn = parseInt(f, 10);
         calMask |= (1 << (fn - 1));
         updateCalGrid();
         setCalStatus(`Face ${fn} enregistrée, mais proche de la face ${other} (${ang}°). Vérifie le placement !`, 'warn');
-        if (wizardMode && fn < 20) calTarget = fn + 1, $('calTargetLbl').textContent = calTarget;
+        if (wizardMode && fn < 20) {
+          calTarget = fn + 1;
+          $('calTargetLbl').textContent = calTarget;
+        }
       } else if (line === 'CAL:ERR:MOVING') {
         setCalStatus('Le dé a bougé ! Pose-le immobile et réessaie.', 'err');
       } else if (line.startsWith('CAL:TEST:')) {
@@ -722,10 +840,15 @@
         else setCalStatus(`Face détectée : ${fn} (écart ${ang}° — OK)`, 'ok');
       } else if (line === 'OK:CAL:CLEAR') {
         calMask = 0;
+        quickStep1Done = false;
+        $('btnQuick2').disabled = true;
         updateCalGrid();
         setCalStatus('Calibration effacée.', 'warn');
       } else if (line.startsWith('OK:MODE:')) {
-        $('modeBadge').textContent = line.slice(8);
+        const m = line.slice(8);
+        $('modeBadge').textContent = m;
+        if (m === 'D20') showToast('Mode Jeu D20 activé (2 flashs Vert)');
+        if (m === 'TRANSPORT') showToast('Mode Transport verrouillé (3 flashs Magenta)');
       } else if (line.startsWith('OK:FX:')) {
         $('modeBadge').textContent = 'REMOTE';
         setActiveFx(line.slice(6));
@@ -746,12 +869,11 @@
       sendCmd(`RGB:${r},${g},${b}`);
     }
 
-    // --- Evénements ---
     $('btnConnect').addEventListener('click', connectBLE);
     $('btnBat').addEventListener('click', () => sendCmd('BAT'));
-    $('btnSleep').addEventListener('click', () => {
-      if (confirm('Mettre le dé en veille profonde maintenant ?')) {
-        sendCmd('SLEEP');
+    $('btnTransport').addEventListener('click', () => {
+      if (confirm('Verrouiller le dé en Mode Transport ?\n(Aucune LED dans le sac — réveil uniquement par 5 secousses franches.)')) {
+        sendCmd('MODE:TRANSPORT');
       }
     });
     $('btnModeD20').addEventListener('click', () => sendCmd('MODE:D20'));
@@ -776,6 +898,12 @@
       selectCalTarget(1);
       sendCmd('MODE:CAL');
     });
+    $('btnQuick1').addEventListener('click', () => {
+      wizardMode = false;
+      sendCmd('MODE:CAL');
+      setTimeout(() => sendCmd('CAL:QUICK1:20'), 150);
+    });
+    $('btnQuick2').addEventListener('click', () => sendCmd('CAL:QUICK2:2'));
     $('btnCapture').addEventListener('click', () => sendCmd(`CAL:SET:${calTarget}`));
     $('btnTestCal').addEventListener('click', () => sendCmd('CAL:TEST'));
     $('btnClearCal').addEventListener('click', () => {
